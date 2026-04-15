@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Khoa Học Vui - Lớp 4</title>
+    <!-- Sử dụng Font Quicksand cho giao diện thân thiện với trẻ em -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ================= BỐ CỤC CHUNG & RESET ================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            background-color: #e0f7fa; /* Xanh dương nhạt pastel */
+            background-image: radial-gradient(#b2ebf2 20%, transparent 20%), radial-gradient(#b2ebf2 20%, transparent 20%);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        /* Khung Game Chính */
+        #game-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .screen {
+            display: none; /* Ẩn các màn hình theo mặc định */
+            padding: 40px 30px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block; /* Hiện màn hình đang active */
+        }
+
+        /* ================= MÀN HÌNH BẮT ĐẦU & KẾT THÚC ================= */
+        .title {
+            font-size: 2.5rem;
+            color: #ff9800; /* Cam pastel */
+            text-shadow: 2px 2px 0px #ffe0b2;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .score-text {
+            font-size: 2rem;
+            color: #4caf50;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        /* Icon lớn hiển thị bằng Emoji để không bị lỗi trên di động */
+        .hero-icon {
+            font-size: 80px;
+            line-height: 1;
+            margin-bottom: 30px;
+            display: inline-block;
+        }
+
+        /* ================= CÁC LOẠI NÚT BẤM ================= */
+        .btn {
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 0px rgba(0,0,0,0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            
+            /* Tối ưu hóa chạm cho di động */
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0px rgba(0,0,0,0.1);
+        }
+
+        .btn-start {
+            background-color: #4caf50; /* Xanh lá mạ */
+            color: white;
+            box-shadow: 0 6px 0px #388e3c;
+        }
+        .btn-start:hover { background-color: #45a049; }
+
+        .btn-option {
+            background-color: #fff3e0;
+            color: #e65100;
+            border: 2px solid #ffcc80;
+            display: block;
+            width: 100%;
+            margin-bottom: 15px;
+            text-transform: none;
+            text-align: left;
+            padding: 15px 25px;
+            box-shadow: 0 4px 0px #ffcc80;
+        }
+        .btn-option:hover {
+            background-color: #ffe0b2;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0px #ffcc80;
+        }
+        .btn-option:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0px #ffcc80;
+        }
+
+        .btn-tf {
+            display: inline-block;
+            width: 45%;
+            margin: 10px 2%;
+            font-size: 1.5rem;
+            padding: 20px;
+        }
+        .btn-true { background-color: #4caf50; color: white; box-shadow: 0 6px 0px #388e3c;}
+        .btn-false { background-color: #f44336; color: white; box-shadow: 0 6px 0px #d32f2f;}
+
+        .btn-check {
+            background-color: #2196f3;
+            color: white;
+            box-shadow: 0 6px 0px #1976d2;
+            margin-top: 20px;
+        }
+
+        /* ================= GIAO DIỆN CÂU HỎI ================= */
+        #question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed #b2ebf2;
+            padding-bottom: 10px;
+        }
+
+        .question-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #00acc1;
+            background: #e0f7fa;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            text-align: left;
+        }
+
+        /* Dạng Điền Từ */
+        .fill-text {
+            font-size: 1.3rem;
+            line-height: 2;
+            text-align: justify;
+        }
+        .fill-input {
+            border: 2px dashed #2196f3;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            color: #1976d2;
+            font-weight: bold;
+            width: 150px;
+            text-align: center;
+            outline: none;
+            background: #e3f2fd;
+            transition: all 0.3s;
+        }
+        .fill-input:focus { border-style: solid; }
+
+        /* Dạng Tự Luận (Flashcard) */
+        .flashcard-container {
+            perspective: 1000px;
+            margin: 20px auto 40px;
+            width: 100%;
+            height: 250px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            font-size: 1.3rem;
+            line-height: 1.5;
+        }
+        .flashcard-front {
+            background-color: #fff9c4;
+            border: 3px solid #fbc02d;
+            color: #f57f17;
+            font-weight: bold;
+        }
+        .flashcard-back {
+            background-color: #c8e6c9;
+            border: 3px solid #4caf50;
+            color: #2e7d32;
+            transform: rotateY(180deg);
+            overflow-y: auto;
+        }
+        .flip-hint {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: -20px;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        /* ================= MODAL FEEDBACK ================= */
+        #feedback-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px; /* Thêm lề cho thiết bị nhỏ */
+        }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 100%;
+            width: 400px;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-icon { font-size: 4rem; margin-bottom: 15px; }
+        .modal-text { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; line-height: 1.4; }
+        
+        .correct-theme .modal-text { color: #4caf50; }
+        .incorrect-theme .modal-text { color: #f44336; }
+
+        /* ================= ANIMATIONS ================= */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* ================= RESPONSIVE ĐƯỢC CẢI THIỆN ================= */
+        @media (max-width: 600px) {
+            body { 
+                padding: 10px; 
+            }
+            #game-container { 
+                border-radius: 15px; 
+            }
+            .screen { 
+                padding: 20px 15px; 
+            }
+            .title { 
+                font-size: 1.8rem; 
+                margin-bottom: 15px; 
+            }
+            .subtitle { 
+                font-size: 1rem; 
+                margin-bottom: 20px; 
+            }
+            .hero-icon {
+                font-size: 70px;
+                margin-bottom: 20px;
+            }
+            
+            #question-header { 
+                margin-bottom: 15px; 
+                padding-bottom: 10px; 
+            }
+            .question-number { 
+                font-size: 1rem; 
+                padding: 5px 10px; 
+            }
+            
+            .question-text { 
+                font-size: 1.15rem; 
+                margin-bottom: 15px; 
+            }
+            .fill-text { 
+                font-size: 1.1rem; 
+                line-height: 1.8; 
+            }
+            .fill-input { 
+                width: auto; /* Cho phép co giãn */
+                max-width: 100px; /* Giới hạn độ dài để không phá dòng */
+                font-size: 1rem; 
+                padding: 3px 5px; 
+            }
+            
+            .btn { 
+                padding: 12px 20px; 
+                font-size: 1rem; 
+            }
+            .btn-option { 
+                padding: 12px 15px; 
+                margin-bottom: 10px; 
+                font-size: 1rem; 
+            }
+            .btn-tf { 
+                width: 100%; 
+                margin: 8px 0; 
+                padding: 12px; 
+                font-size: 1.2rem; 
+            }
+            .btn-check { 
+                width: 100%; /* Trải rộng nút để dễ bấm trên đt */
+                margin-top: 15px; 
+            }
+            
+            .flashcard-container { 
+                height: 280px; /* Tăng nhẹ độ cao để hiển thị đủ chữ */
+            }
+            .flashcard-face { 
+                font-size: 1.05rem; 
+                padding: 15px; 
+            }
+            
+            .modal-content { 
+                padding: 25px 20px; 
+                width: 100%; 
+            }
+            .modal-icon { 
+                font-size: 3rem; 
+                margin-bottom: 10px; 
+            }
+            .modal-text { 
+                font-size: 1.2rem; 
+                margin-bottom: 15px; 
+            }
+            
+            .score-text { 
+                font-size: 1.5rem; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- Màn hình bắt đầu -->
+        <div id="screen-start" class="screen active">
+            <h1 class="title">🌟 Khám Phá Khoa Học 🌟</h1>
+            <p class="subtitle">Ôn tập kiến thức Khoa học lớp 4 thật vui nhé!</p>
+            <div class="hero-icon">🚀</div>
+            <br>
+            <button class="btn btn-start" onclick="startGame()">Bắt đầu chơi ngay</button>
+        </div>
+
+        <!-- Màn hình hiển thị câu hỏi -->
+        <div id="screen-question" class="screen">
+            <div id="question-header">
+                <span class="question-number" id="q-number">Câu 1/33</span>
+                <span class="question-number" style="background:#fff3e0; color:#e65100">Điểm: <span id="score-display">0</span></span>
+            </div>
+            <div id="question-text" class="question-text">Nội dung câu hỏi...</div>
+            <div id="answer-area">
+                <!-- Nội dung đáp án sẽ được Javascript render tại đây -->
+            </div>
+        </div>
+
+        <!-- Màn hình kết thúc -->
+        <div id="screen-end" class="screen">
+            <h1 class="title">🎉 Hoàn Thành Xuất Sắc! 🎉</h1>
+            <p class="subtitle">Con đã trả lời xong tất cả các câu hỏi trắc nghiệm và điền từ.</p>
+            <div class="score-text">Số điểm của con: <span id="final-score">0</span> / <span id="total-graded">0</span></div>
+            <div class="hero-icon">🏆</div>
+            <br>
+            <button class="btn btn-start" onclick="initGame()">Chơi lại từ đầu</button>
+        </div>
+    </div>
+
+    <!-- Modal Feedback -->
+    <div id="feedback-modal">
+        <div class="modal-content" id="modal-box">
+            <div class="modal-icon" id="modal-icon">✅</div>
+            <div class="modal-text" id="modal-msg">Chính xác! +1 điểm</div>
+            <button class="btn btn-start" onclick="nextQuestion()">Câu tiếp theo</button>
+        </div>
+    </div>
+
+    <script>
+        // ================= DỮ LIỆU CÂU HỎI VÀ BIẾN TRẠNG THÁI (Đã chuyển về ES5) =================
+        var questionsData = [
+            // --- PHẦN 1 & 4: TRẮC NGHIỆM ---
+            { type: 'mcq', question: 'Loại nấm có hại đối với đời sống con người là:', options: ['A. Nấm rơm', 'B. Nấm hương', 'C. Nấm mốc', 'D. Nấm men'], correctIndex: 2 },
+            { type: 'mcq', question: 'Để xây dựng bữa ăn cân bằng, lành mạnh cần dựa vào đâu?', options: ['A. Khẩu vị người ăn', 'B. Khả năng của đầu bếp', 'C. Tháp dinh dưỡng', 'D. Không cần có căn cứ'], correctIndex: 2 },
+            { type: 'mcq', question: 'Dòng nào nêu chưa đúng đặc điểm của nấm mốc?', options: ['A. Nấm mốc làm thay đổi màu sắc, hình dạng, mùi vị...', 'B. Nấm mốc tạo ra độc tố...', 'C. Nấm mốc không phát triển trong điều kiện độ ẩm không khí cao.', 'D. Ăn phải thực phẩm nhiễm nấm mốc...'], correctIndex: 2 },
+            { type: 'mcq', question: 'Học sinh tiểu học cần vận động ít nhất bao nhiêu phút mỗi ngày?', options: ['A. 20 phút', 'B. 30 phút', 'C. 40 phút', 'D. 60 phút mỗi ngày'], correctIndex: 3 },
+            { type: 'mcq', question: 'Nhóm thực phẩm nào sau đây chứa nhiều chất đạm?', options: ['A. Thịt, cá, trứng, lạc.', 'B. Ngô, khoai, sắn, cơm.', 'C. Cà phê, trà, bia.', 'D. Hoa quả, rau xanh.'], correctIndex: 0 },
+            { type: 'mcq', question: 'Các nhóm chất dinh dưỡng có trong thức ăn gồm?', options: ['A. chất bột đường, chất đạm, chất béo, vi-ta-min, chất xơ, nước và chất khoáng.', 'B. chất bột đường, chất đạm, chất béo...', 'C. chất bột đường, chất đạm, chất béo, vi-ta-min và chất khoáng.', 'D. chất bột đường, chất đạm, vi-ta-min và chất khoáng.'], correctIndex: 0 },
+            { type: 'mcq', question: 'Thực phẩm nào sau đây là thực phẩm an toàn?', options: ['A. Bánh mì bị mốc ở bên ngoài', 'B. Quả táo bị thối một phần', 'C. Hộp sữa hết hạn 1 tuần', 'D. Rau có nguồn gốc xuất xứ cụ thể'], correctIndex: 3 },
+            { type: 'mcq', question: 'Vai trò của can-xi đối với cơ thể là:', options: ['A. Giúp săn chắc các cơ.', 'B. Chống táo bón.', 'C. Tăng cường trí nhớ.', 'D. Giúp xương chắc khỏe.'], correctIndex: 3 },
+            { type: 'mcq', question: 'Nhóm chất dinh dưỡng nào giúp cơ thể tiêu hóa tốt?', options: ['A. Nhóm chất bột đường', 'B. Nhóm vi-ta-min và khoáng chất', 'C. Nhóm chất đạm', 'D. Nhóm chất béo'], correctIndex: 1 },
+            { type: 'mcq', question: 'Khi ngồi trên thuyền, bè ta cần lưu ý điều gì?', options: ['A. Mặc áo phao, vui chơi thoải mái...', 'B. Mặc áo phao và đi dạo...', 'C. Mặc áo phao, ngồi không được thò tay, chân xuống nước.', 'D. Không cần mặc áo phao...'], correctIndex: 2 },
+            { type: 'mcq', question: 'Khi thấy các biển báo cấm lại gần các sông, hồ, kênh, rạch các em nên làm gì?', options: ['A. Rủ các bạn lại gần đó chơi...', 'B. Tuyệt đối không được lại gần.', 'C. Em vẫn đến gần chơi nhưng sẽ quan sát...', 'D. Đến gần chơi một lát rồi về ngay.'], correctIndex: 1 },
+            { type: 'mcq', question: 'Chuỗi thức ăn được sắp xếp theo thứ tự:', options: ['A. Sinh vật đầu tiên luôn luôn phải là thực vật...', 'B. Sinh vật đầu tiên luôn luôn phải là động vật...', 'C. Sinh vật đứng trước là thức ăn của sinh vật đứng sau.', 'D. Sinh vật đứng sau là thức ăn...'], correctIndex: 2 },
+            { type: 'mcq', question: 'Sắp xếp các sinh vật sau để thành một chuỗi thức ăn? Sâu, cáo, chim sẻ, mèo, lá cây, hổ', options: ['A. lá cây → sâu → chim sẻ → mèo → hổ → cáo', 'B. lá cây → sâu → chim sẻ → mèo → hổ', 'C. lá cây → sâu → chim sẻ → mèo → cáo → hổ', 'D. sâu → lá cây → chim sẻ → mèo → cáo → hổ'], correctIndex: 2 },
+            { type: 'mcq', question: 'Hãy điền sinh vật phù hợp vào mắt xích còn thiếu trong chuỗi thức ăn sau: Rong → Ốc → ....... → Rắn', options: ['A. Con người.', 'B. Chó.', 'C. Diều hâu.', 'D. Ếch.'], correctIndex: 3 },
+            
+            // --- PHẦN 2: ĐÚNG / SAI ---
+            { type: 'tf', question: 'Nguyên nhân dẫn đến thừa cân, béo phì: Thường xuyên ăn đồ chiên, rán, không ăn rau.', answer: true },
+            { type: 'tf', question: 'Nguyên nhân dẫn đến thừa cân, béo phì: Uống nhiều nước.', answer: false },
+            { type: 'tf', question: 'Nguyên nhân dẫn đến thừa cân, béo phì: Hay ăn đồ ăn vặt ở vỉa hè.', answer: true },
+            { type: 'tf', question: 'Nguyên nhân dẫn đến thừa cân, béo phì: Ăn uống điều độ.', answer: false },
+            { type: 'tf', question: 'Chất bột đường cung cấp năng lượng cho các hoạt động sống.', answer: true },
+            { type: 'tf', question: 'Chất béo tăng cường sức đề kháng giúp cơ thể chống lại bệnh tật.', answer: false },
+            { type: 'tf', question: 'Rau, củ chứa nhiều vi-ta-min, chất khoáng và chất xơ.', answer: true },
+            { type: 'tf', question: 'Để biết về nguồn gốc xuất xứ ban đầu của sản phẩm ta thực hiện truy xuất mã nguồn gốc.', answer: true },
+
+            // --- PHẦN 3: ĐIỀN TỪ ---
+            { 
+                type: 'fill', 
+                question: 'Điền từ thích hợp vào chỗ trống (an toàn, phao tròn, áo phao, giao thông đường thuỷ, rào kín, lại gần, nguy cơ đuối nước):', 
+                text: 'Đuối nước có thể xảy ra với cả trẻ em và người lớn. Có một số tình huống dẫn đến {input} như bơi ở nơi không an toàn; trẻ em bơi một mình, không có người bảo hộ, giám sát; không thực hiện đúng an toàn khi tham gia giao thông đường thủy. Để phòng tránh đuối nước: Nên làm: học bơi và bơi ở những nơi {input}, có phương tiện cứu hộ và người lớn giám sát; thực hiện đúng các quy định về an toàn khi tham gia giao thông đường thủy; che chắn bể chứa nước, {input} ao, khu vực ngập nước. Không nên làm: chơi đùa gần, đi bơi ở hồ ao, sông, suối; đi qua, {input} nơi có dòng nước lớn, các nơi ngập nước.', 
+                answers: ['nguy cơ đuối nước', 'an toàn', 'rào kín', 'lại gần'] 
+            },
+            { 
+                type: 'fill', 
+                question: 'Chọn từ thích hợp điền vào chỗ trống (dinh dưỡng, năng lượng, thường xuyên, chất béo):', 
+                text: 'Thức ăn chiên rán, thức ăn nhanh cung cấp nhiều {input} nhưng chứa nhiều {input} không tốt cho cơ thể. Đồ uống có đường cung cấp nhiều năng lượng, nhưng chứa rất ít chất {input}. Những thức ăn này nếu dùng {input} đều không tốt cho cơ thể.', 
+                answers: ['năng lượng', 'chất béo', 'dinh dưỡng', 'thường xuyên'] 
+            },
+
+            // --- PHẦN 4: TRẮC NGHIỆM (Chuyển từ nối) ---
+            { type: 'mcq', question: 'Nguyên nhân "Ăn uống thừa các chất bột, đường, chất béo..." gây ra bệnh gì?', options: ['A. Thừa cân béo phì', 'B. Suy dinh dưỡng thấp còi', 'C. Thiếu máu thiếu sắt'], correctIndex: 0 },
+            { type: 'mcq', question: 'Nguyên nhân "Cơ thể mắc một số bệnh như viêm ruột, viêm dạ dày, nhiễm giun móc..." gây ra bệnh gì?', options: ['A. Thừa cân béo phì', 'B. Suy dinh dưỡng thấp còi', 'C. Thiếu máu thiếu sắt'], correctIndex: 2 },
+            { type: 'mcq', question: 'Nguyên nhân "Ăn thiếu các chất bột, đường, chất béo..." gây ra bệnh gì?', options: ['A. Thừa cân béo phì', 'B. Suy dinh dưỡng thấp còi', 'C. Thiếu máu thiếu sắt'], correctIndex: 1 },
+            { type: 'mcq', question: 'Nguyên nhân "Ít vận động" gây ra bệnh gì?', options: ['A. Thừa cân béo phì', 'B. Suy dinh dưỡng thấp còi', 'C. Thiếu máu thiếu sắt'], correctIndex: 0 },
+
+            // --- PHẦN 5: TỰ LUẬN (Flashcard) ---
+            { type: 'flashcard', question: 'Kể tên một số loại nấm dùng làm thức ăn và tác dụng của nó?', answer: 'Một số loại nấm dùng làm thức ăn: nấm hương, mộc nhĩ, nấm sò, nấm kim châm... Nấm là nguồn thực phẩm có giá trị dinh dưỡng cao, cung cấp nhiều loại vi-ta-min, chất xơ, chất đạm... có lợi cho sức khỏe của con người.' },
+            { type: 'flashcard', question: 'Nêu một số biện pháp để phòng tránh bệnh liên quan đến dinh dưỡng.', answer: 'Ăn đủ ba bữa một ngày, đa dạng thức ăn thuộc 4 nhóm chất; Vận động ít nhất 60 phút mỗi ngày; Theo dõi chiều cao, cân nặng; Gặp bác sĩ nếu tăng/giảm cân quá mức.' },
+            { type: 'flashcard', question: 'Em hãy nêu một số nguyên nhân gây nên bệnh thiếu máu, thiếu sắt.', answer: '- Chế độ ăn thiếu sắt (thịt đỏ, rau xanh đậm...);<br>- Cơ thể trong giai đoạn tăng nhu cầu sắt (dậy thì, có thai...);<br>- Mắc bệnh mãn tính như viêm ruột, nhiễm giun móc.' },
+            { type: 'flashcard', question: 'Theo em thực phẩm như thế nào là thực phẩm an toàn? Vì sao cần sử dụng thực phẩm an toàn?', answer: 'Thực phẩm an toàn được nuôi trồng, chế biến và bảo quản hợp vệ sinh; có nguồn gốc rõ ràng, không ôi thiu, mốc. Cần sử dụng để đảm bảo sức khỏe, bảo vệ tính mạng.' },
+            { type: 'flashcard', question: 'Hãy kể 2 ví dụ về việc con người có thể làm để giữ cân bằng chuỗi thức ăn trong tự nhiên.', answer: 'VD:<br>1. Tổ chức diệt chuột bảo vệ mùa màng.<br>2. Trồng thêm cây xanh để chim làm tổ bắt sâu.<br>3. Không dùng lưới điện/chất nổ bắt cá để bảo vệ nguồn thức ăn cho cá lớn.' }
+        ];
+
+        var currentQuestionIndex = 0;
+        var score = 0;
+        var totalGraded = 0;
+
+        // Tính tổng số câu được chấm điểm
+        for (var idx = 0; idx < questionsData.length; idx++) {
+            if (questionsData[idx].type !== 'flashcard') {
+                totalGraded++;
+            }
+        }
+
+        // ================= HÀM ĐIỀU KHIỂN =================
+        
+        function showScreen(screenId) {
+            var screens = document.querySelectorAll('.screen');
+            for (var i = 0; i < screens.length; i++) {
+                screens[i].classList.remove('active');
+            }
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function initGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScoreDisplay();
+            showScreen('screen-start');
+        }
+
+        function startGame() {
+            showScreen('screen-question');
+            renderQuestion();
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('score-display').innerText = score;
+        }
+
+        function renderQuestion() {
+            var q = questionsData[currentQuestionIndex];
+            document.getElementById('q-number').innerText = 'Câu ' + (currentQuestionIndex + 1) + '/' + questionsData.length;
+            document.getElementById('question-text').innerHTML = q.question;
+            var answerArea = document.getElementById('answer-area');
+            answerArea.innerHTML = '';
+
+            if (q.type === 'mcq') {
+                for (var k = 0; k < q.options.length; k++) {
+                    (function(index, opt) {
+                        var btn = document.createElement('button');
+                        btn.className = 'btn btn-option';
+                        btn.innerText = opt;
+                        btn.onclick = function() { checkMCQ(index, q.correctIndex, opt); };
+                        answerArea.appendChild(btn);
+                    })(k, q.options[k]);
+                }
+            } 
+            else if (q.type === 'tf') {
+                var btnTrue = document.createElement('button');
+                btnTrue.className = 'btn btn-tf btn-true';
+                btnTrue.innerText = 'ĐÚNG';
+                btnTrue.onclick = function() { checkTF(true, q.answer); };
+                
+                var btnFalse = document.createElement('button');
+                btnFalse.className = 'btn btn-tf btn-false';
+                btnFalse.innerText = 'SAI';
+                btnFalse.onclick = function() { checkTF(false, q.answer); };
+
+                answerArea.appendChild(btnTrue);
+                answerArea.appendChild(btnFalse);
+            } 
+            else if (q.type === 'fill') {
+                var formatedText = q.text;
+                var inputCount = 0;
+                // Thay thế chuỗi bằng indexOf (an toàn 100% cho Zalo/Chrome cũ)
+                while (formatedText.indexOf('{input}') !== -1) {
+                    formatedText = formatedText.replace('{input}', '<input type="text" class="fill-input" id="fill-' + inputCount + '" autocomplete="off">');
+                    inputCount++;
+                }
+                
+                var textDiv = document.createElement('div');
+                textDiv.className = 'fill-text';
+                textDiv.innerHTML = formatedText;
+                
+                var btnCheck = document.createElement('button');
+                btnCheck.className = 'btn btn-check';
+                btnCheck.innerText = 'Kiểm tra';
+                btnCheck.onclick = function() { checkFill(q.answers); };
+
+                answerArea.appendChild(textDiv);
+                answerArea.appendChild(btnCheck);
+            }
+            else if (q.type === 'flashcard') {
+                document.getElementById('question-text').innerHTML += " <i>(Click vào thẻ để xem đáp án nhé!)</i>";
+                
+                var container = document.createElement('div');
+                container.className = 'flashcard-container';
+                container.onclick = function() {
+                    this.querySelector('.flashcard').classList.toggle('flipped');
+                };
+
+                container.innerHTML = '<div class="flashcard">' +
+                        '<div class="flashcard-face flashcard-front">Nhấn vào đây để xem đáp án 👉</div>' +
+                        '<div class="flashcard-face flashcard-back">' + q.answer + '</div>' +
+                    '</div>';
+
+                var btnNext = document.createElement('button');
+                btnNext.className = 'btn btn-check';
+                btnNext.innerText = 'Câu tiếp theo';
+                btnNext.onclick = function() { nextQuestion(); };
+
+                answerArea.appendChild(container);
+                answerArea.appendChild(btnNext);
+            }
+        }
+
+        // ================= XỬ LÝ KIỂM TRA ĐÁP ÁN =================
+
+        function checkMCQ(selectedIndex, correctIndex, correctTextFull) {
+            var q = questionsData[currentQuestionIndex];
+            if (selectedIndex === correctIndex) {
+                score++;
+                showFeedback(true, "+1 Điểm!");
+            } else {
+                showFeedback(false, q.options[correctIndex]);
+            }
+            updateScoreDisplay();
+        }
+
+        function checkTF(selectedAns, correctAns) {
+            if (selectedAns === correctAns) {
+                score++;
+                showFeedback(true, "+1 Điểm!");
+            } else {
+                showFeedback(false, correctAns ? "ĐÚNG" : "SAI");
+            }
+            updateScoreDisplay();
+        }
+
+        function checkFill(correctAnswersArray) {
+            var isAllCorrect = true;
+            var inputs = document.querySelectorAll('.fill-input');
+            
+            for (var i = 0; i < inputs.length; i++) {
+                var input = inputs[i];
+                var userAnswer = input.value.toLowerCase().trim();
+                var correctAnswer = correctAnswersArray[i].toLowerCase().trim();
+                
+                if (userAnswer !== correctAnswer) {
+                    isAllCorrect = false;
+                    input.style.borderColor = '#f44336'; 
+                    input.style.color = '#f44336';
+                } else {
+                    input.style.borderColor = '#4caf50'; 
+                    input.style.color = '#4caf50';
+                }
+            }
+
+            if (isAllCorrect) {
+                score++;
+                showFeedback(true, "+1 Điểm!");
+            } else {
+                var correctStrArr = [];
+                for(var j = 0; j < correctAnswersArray.length; j++){
+                    correctStrArr.push('(' + (j+1) + ') ' + correctAnswersArray[j]);
+                }
+                showFeedback(false, correctStrArr.join('<br>'));
+            }
+            updateScoreDisplay();
+        }
+
+        // ================= HIỂN THỊ MODAL FEEDBACK =================
+        function showFeedback(isCorrect, msgText) {
+            var modal = document.getElementById('feedback-modal');
+            var modalBox = document.getElementById('modal-box');
+            var icon = document.getElementById('modal-icon');
+            var text = document.getElementById('modal-msg');
+
+            modalBox.className = 'modal-content'; 
+
+            if (isCorrect) {
+                modalBox.classList.add('correct-theme');
+                icon.innerText = '🎉';
+                text.innerHTML = 'Chính xác!<br>' + msgText;
+            } else {
+                modalBox.classList.add('incorrect-theme');
+                icon.innerText = '😥';
+                text.innerHTML = 'Sai rồi!<br><span style="font-size:1.1rem; color:#333; font-weight:normal;">Đáp án đúng là:<br><b>' + msgText + '</b></span>';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        // ================= CHUYỂN CÂU HỎI & KẾT THÚC =================
+        function nextQuestion() {
+            document.getElementById('feedback-modal').style.display = 'none'; 
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questionsData.length) {
+                renderQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('total-graded').innerText = totalGraded;
+            showScreen('screen-end');
+        }
+
+    </script>
+</body>
+</html>
